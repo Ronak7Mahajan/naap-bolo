@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<title>Naap Bolo – Order save ho gaya</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Caveat:wght@600;700&amp;family=Mukta:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#22306B}a:hover{color:#C2402A}
+.paper{background-color:#F7F3EA;background-image:linear-gradient(#E8DFCB 1px,transparent 1px),linear-gradient(90deg,#E8DFCB 1px,transparent 1px);background-size:22px 22px}
+.denim{background-color:#22306B;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)}
+.tape{background-color:#F2B705;background-image:repeating-linear-gradient(90deg,#22306B 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,#22306B 0 2px,transparent 2px 40px);background-size:100% 5px,100% 9px;background-repeat:no-repeat}
+.st-white{outline:2px dashed rgba(255,255,255,.75);outline-offset:-8px}
+</style>
+</helmet>
+<div class="paper" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; font-family: Mukta, sans-serif; color: #22306B; display: flex; flex-direction: column; align-items: center; overflow: hidden">
+<div class="tape" style="height: 14px; align-self: stretch"></div>
+<svg aria-hidden="true" width="390" height="300" viewBox="0 0 390 300" style="position: absolute; left: 0; top: 60px"><path d="M-10 250 C 80 120, 140 260, 195 150 S 320 40, 400 120" fill="none" stroke="#C2402A" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round"/></svg>
+
+<div style="position: relative; margin-top: 120px; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="150" height="150" viewBox="0 0 150 150" style="position: absolute; left: 0; top: 0"><circle cx="75" cy="75" r="70" fill="none" stroke="#C2402A" stroke-width="2.5" stroke-dasharray="6 5"/></svg>
+<span class="denim st-white" style="width: 120px; height: 120px; border-radius: 60px; color: #F2B705; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+</div>
+<h1 style="margin: 22px 0 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Order save ho gaya</h1>
+<span style="font-family: Caveat, cursive; font-weight: 700; font-size: 24px; color: #C2402A; transform: rotate(-2deg)">Sunita ji ka blouse, Diwali se pehle</span>
+
+<div class="tape" style="margin-top: 26px; padding: 12px 18px 6px; border-radius: 4px; font-size: 15px; font-weight: 700; transform: rotate(1.5deg)">Delivery list mein jud gaya</div>
+
+<div style="flex-grow: 1"></div>
+
+<div style="align-self: stretch; padding: 0 22px 30px; display: flex; flex-direction: column; gap: 10px">
+<a href="NewOrder.dc.html" class="denim st-white" style="min-height: 56px; border-radius: 12px; color: #FFFFFF; text-decoration: none; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center">Agla naya order</a>
+<a href="Main.dc.html" style="min-height: 52px; border-radius: 12px; border: 2px dashed #22306B; background: #FFFFFF; color: #22306B; text-decoration: none; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Home pe jao</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

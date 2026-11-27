@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<title>Naap Bolo – Naya order (khaali)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Caveat:wght@600;700&amp;family=Mukta:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#22306B}a:hover{color:#C2402A}
+.paper{background-color:#F7F3EA;background-image:linear-gradient(#E8DFCB 1px,transparent 1px),linear-gradient(90deg,#E8DFCB 1px,transparent 1px);background-size:22px 22px}
+.denim{background-color:#22306B;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)}
+.tape{background-color:#F2B705;background-image:repeating-linear-gradient(90deg,#22306B 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,#22306B 0 2px,transparent 2px 40px);background-size:100% 5px,100% 9px;background-repeat:no-repeat}
+.st-white{outline:2px dashed rgba(255,255,255,.75);outline-offset:-8px}
+</style>
+</helmet>
+<div class="paper" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; font-family: Mukta, sans-serif; color: #22306B; display: flex; flex-direction: column; overflow: hidden">
+<div class="tape" style="height: 14px"></div>
+<div style="padding: 14px 22px 0; display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Wapas" style="width: 46px; height: 46px; border-radius: 23px; border: 2px dashed #22306B; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #22306B"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div style="display: flex; flex-direction: column">
+<span style="font-family: Caveat, cursive; font-weight: 700; font-size: 19px; color: #C2402A; line-height: 1">khaali parchi</span>
+<span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1">Naya order</span>
+</div>
+</div>
+
+<div style="margin: 16px 22px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="cust" style="font-size: 14px; font-weight: 700">Customer ka naam</label>
+<input id="cust" placeholder="bolo: “Sunita ji”" style="height: 46px; border: 2px dashed #8B8574; border-radius: 8px; background: #FFFFFF; padding: 0 12px; font-family: Mukta, sans-serif; font-size: 16px; color: #22306B">
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="garm" style="font-size: 14px; font-weight: 700">Kapda</label>
+<input id="garm" placeholder="bolo: “blouse” / “kurta”" style="height: 46px; border: 2px dashed #8B8574; border-radius: 8px; background: #FFFFFF; padding: 0 12px; font-family: Mukta, sans-serif; font-size: 16px; color: #22306B">
+</div>
+</div>
+
+<span style="margin: 16px 22px 6px; font-size: 14px; font-weight: 700">Naap (inch)</span>
+<div style="margin: 0 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><label for="m1" style="font-size: 13px; color: #5A5F72">Chest</label><input id="m1" placeholder="—" style="height: 40px; border: 2px dashed #C9BFA8; border-radius: 4px; background: rgba(242,183,5,0.12); padding: 0 10px; font-family: 'Baloo 2', sans-serif; font-size: 18px; color: #22306B"></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><label for="m2" style="font-size: 13px; color: #5A5F72">Kamar</label><input id="m2" placeholder="—" style="height: 40px; border: 2px dashed #C9BFA8; border-radius: 4px; background: rgba(242,183,5,0.12); padding: 0 10px; font-family: 'Baloo 2', sans-serif; font-size: 18px; color: #22306B"></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><label for="m3" style="font-size: 13px; color: #5A5F72">Baaju</label><input id="m3" placeholder="—" style="height: 40px; border: 2px dashed #C9BFA8; border-radius: 4px; background: rgba(242,183,5,0.12); padding: 0 10px; font-family: 'Baloo 2', sans-serif; font-size: 18px; color: #22306B"></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><label for="m4" style="font-size: 13px; color: #5A5F72">Lambai</label><input id="m4" placeholder="—" style="height: 40px; border: 2px dashed #C9BFA8; border-radius: 4px; background: rgba(242,183,5,0.12); padding: 0 10px; font-family: 'Baloo 2', sans-serif; font-size: 18px; color: #22306B"></div>
+</div>
+
+<div style="margin: 12px 22px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><label for="dd" style="font-size: 13px; color: #5A5F72">Delivery</label><input id="dd" placeholder="“Diwali se pehle”" style="height: 40px; border: 2px dashed #C9BFA8; border-radius: 4px; background: #FFFFFF; padding: 0 10px; font-family: Mukta, sans-serif; font-size: 15px; color: #22306B"></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><label for="adv" style="font-size: 13px; color: #5A5F72">Advance ₹</label><input id="adv" placeholder="“paanch sau”" style="height: 40px; border: 2px dashed #C9BFA8; border-radius: 4px; background: #FFFFFF; padding: 0 10px; font-family: Mukta, sans-serif; font-size: 15px; color: #22306B"></div>
+</div>
+
+<div style="flex-grow: 1"></div>
+
+<div class="denim st-white" style="margin: 0 12px 12px; border-radius: 26px; padding: 20px 20px 22px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<span style="font-family: Caveat, cursive; font-weight: 700; font-size: 22px; color: #FFFFFF; text-align: center; line-height: 1.1">ek saath bolo: “naya order, Sunita ji, blouse”</span>
+<div style="display: flex; align-items: center; gap: 22px">
+<a href="#cust" aria-label="Keyboard se likho" style="width: 52px; height: 52px; border-radius: 26px; border: 2px dashed #8E97C2; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></a>
+<a href="Measure.dc.html" aria-label="Bolna shuru karo" style="width: 88px; height: 88px; border-radius: 44px; background: #F2B705; color: #22306B; display: flex; align-items: center; justify-content: center; outline: 2px dashed #22306B; outline-offset: -8px; box-shadow: 0 0 0 8px rgba(194,64,42,0.35)"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></a>
+<span aria-hidden="true" style="width: 52px; height: 52px"></span>
+</div>
+<span style="font-size: 13px; color: #DDE0EF">bolo ya likho — dono chalega</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
