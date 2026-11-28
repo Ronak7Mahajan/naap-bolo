@@ -51,3 +51,7 @@ Rules the app follows: voice first, typing only as a fallback; **never saves wit
 asks about odd numbers instead of silently accepting them; never dead-ends if the mic fails (type box + number pad appear on the same screen).
 
 No backend, no accounts, no keys. Works offline after first load (service worker).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
