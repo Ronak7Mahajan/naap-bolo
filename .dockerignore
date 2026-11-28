@@ -1,6 +1,12 @@
-node_modules
 .git
-.claude
+.github
+node_modules
 tests
+docs
+scripts
+tools
 design-reference
+.claude
 *.md
+.env
+.env.*

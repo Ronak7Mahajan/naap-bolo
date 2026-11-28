@@ -1,5 +1,6 @@
-FROM nginx:alpine
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY app /usr/share/nginx/html/app
+FROM nginx:1.27-alpine
+RUN rm -f /etc/nginx/conf.d/default.conf /usr/share/nginx/html/index.html /usr/share/nginx/html/50x.html
+COPY docker/nginx.conf /etc/nginx/conf.d/naap-bolo.conf
+COPY app /usr/share/nginx/html
 EXPOSE 3000
 CMD ["nginx", "-g", "daemon off;"]
