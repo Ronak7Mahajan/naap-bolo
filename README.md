@@ -37,6 +37,8 @@ node tests/parser.test.mjs
 
 71 cases: Hindi number words 0–100 with spelling variants, Devanagari digits and words, English numbers, `saadhe/sava/paune/dedh/dhai`, corrections (*"chhaati chaalis nahi bayaalis"*), confusable pairs (chaudah/chaalis, solah/saath…), range checks, amounts, delivery dates, fuzzy names, the WhatsApp link.
 
+Every push runs the tests and `scripts/verify.sh` on GitHub Actions (`.github/workflows/check.yml`).
+
 `sh scripts/verify.sh` copies the repo to a temp folder, runs `docker compose up -d --build`, waits for the health check and checks that port 3000 serves Naap Bolo (not the nginx default page).
 
 ## What it depends on

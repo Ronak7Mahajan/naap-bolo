@@ -1,0 +1,29 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Parser tests
+        run: node tests/parser.test.mjs
+
+      - name: No .env committed
+        run: test ! -f .env
+
+      - name: docker compose config
+        run: docker compose config -q
+
+      - name: Clean-copy docker compose up + health + page check
+        run: sh scripts/verify.sh
