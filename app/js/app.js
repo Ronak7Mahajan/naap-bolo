@@ -768,7 +768,8 @@ SCREENS.settings = {
       <div class="toggles">${tog('readBack', 'Har naap bolkar dohraao')}${tog('askOnOdd', 'Ajeeb naap pe poochho')}${tog('autoWhatsApp', 'Ready pe WhatsApp bhejo')}${tog('demo', 'Demo mode (bina mic)')}</div>
       <div class="danger">
         <button class="btn out" data-act="resetDemo">Reset demo data</button>
-        <button class="btn redline" data-act="clearAll">Saara data mitao</button>
+        <button class="btn out" data-act="exportData">Export data</button>
+        <button class="btn redline" data-act="clearAll" style="grid-column:span 2">Clear data (saara mitao)</button>
       </div>
       <p class="version">Mic: ${canRecognise() ? 'chalega ✓' : 'is browser mein nahi — typing chalegi'} · Awaaz: ${{ hi: 'Hindi ✓', en: 'English', none: 'nahi mili' }[voiceMode()]} · Sab data isi phone mein rehta hai.</p>
       </div>
@@ -861,6 +862,16 @@ const ACTIONS = {
   setting(arg) { const [k, v] = arg.split('|'); store.saveSettings({ [k]: v }); render(); },
   soon(lang) { toast(`${lang} jald aa raha hai — abhi Hindi + English`); },
   saveSettings() { const el = document.getElementById('shop'); store.saveSettings({ shopName: (el && el.value.trim()) || 'Naap Bolo Tailors' }); toast('Save ho gaya'); go('home'); },
+  exportData() {
+    const blob = new Blob([JSON.stringify(store.state(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `naap-bolo-${store.todayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('Data download ho gaya');
+  },
   resetDemo() { store.resetDemo(); toast('Demo dukaan taiyaar — Sunita ji, Rekha ji, Imran bhai'); go('home'); },
   clearAll() { if (window.confirm('Saare customer aur order mita dein? Yeh wapas nahi aayega.')) { store.clearAll(); draft = null; toast('Sab saaf'); go('home'); } },
 };
