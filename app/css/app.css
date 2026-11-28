@@ -1,4 +1,11 @@
 /* Naap Bolo — denim & cream tailor notebook */
+/* Self-hosted fonts (latin subset) so the app looks the same offline and in Docker */
+@font-face { font-family: 'Baloo 2'; src: url(../fonts/baloo2.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: Caveat; src: url(../fonts/caveat.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Mukta; src: url(../fonts/mukta-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Mukta; src: url(../fonts/mukta-500.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Mukta; src: url(../fonts/mukta-600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Mukta; src: url(../fonts/mukta-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 :root {
   --paper: #F7F3EA; --grid: #E8DFCB; --denim: #22306B; --tape: #F2B705; --red: #C2402A;
   --muted: #5A5F72; --wa-bg: #E3F4E8; --wa: #3E8E5E; --line: #C9BFA8; --shadow: #E2D8C3; --stone: #8B8574;

@@ -1,7 +1,9 @@
-// Offline after first load: cache the app shell, fonts are cached as they arrive.
-const CACHE = 'naapbolo-v1';
+// Offline after first load: cache-first for the app shell (bump CACHE when files change).
+const CACHE = 'naapbolo-v2';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/speech.js', 'js/parser.js', 'js/store.js',
-  'js/validate.js', 'js/whatsapp.js', 'js/demo.js', 'icon.svg', 'manifest.webmanifest'];
+  'js/validate.js', 'js/whatsapp.js', 'js/demo.js', 'icon.svg', 'manifest.webmanifest',
+  'fonts/baloo2.woff2', 'fonts/caveat.woff2', 'fonts/mukta-400.woff2', 'fonts/mukta-500.woff2',
+  'fonts/mukta-600.woff2', 'fonts/mukta-700.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,18 +16,11 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (url.origin !== self.location.origin && !isFont) return;
-  // network first for our own files (so updates show), cache fallback when offline
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(req).then((res) => {
-      if (res && (res.ok || res.type === 'opaque')) {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
-      }
+    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then((hit) => hit || caches.match('index.html'))),
+    }).catch(() => caches.match('index.html'))),
   );
 });
