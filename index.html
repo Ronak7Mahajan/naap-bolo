@@ -12,121 +12,162 @@
 <meta property="og:image" content="docs/home.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="app/icon.svg" type="image/svg+xml">
-<link rel="preload" href="app/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app/fonts/mukta-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/site.css">
 </head>
 <body>
 
 <header class="nav">
-  <a class="logo" href="#top"><img src="app/icon.svg" alt="" width="32" height="32"> Naap Bolo</a>
-  <nav><a href="#how">How it works</a><a href="#oops">Safety checks</a><a href="#links">Links</a><a class="nav-cta" href="app/">Open app</a></nav>
+  <a class="logo" href="#top"><img src="app/icon.svg" alt="" width="30" height="30"><span>Naap Bolo</span></a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#checks">Safety checks</a>
+    <a href="#links">Links</a>
+    <a class="nav-cta" href="app/">Open app →</a>
+  </nav>
 </header>
 
 <main id="top">
+  <!-- HERO -->
   <section class="hero">
     <div class="hero-text">
-      <span class="pill">Scaler × Wispr Flow · India Runs on Voice</span>
-      <h1>Bolo naap.<br><span>Bhool jao notebook.</span></h1>
-      <p class="lead">The tailor says the measurements in Hindi or Hinglish. Naap Bolo writes them down, reads them back, and saves them to the customer's page.</p>
+      <p class="kicker"><span class="live-dot"></span> Scaler × Wispr Flow · India Runs on Voice</p>
+      <h1>Bolo naap.<br><em>Bhool jao</em> notebook.</h1>
+      <p class="lead">A voice notebook for India's neighbourhood tailors. Say the measurements in Hindi or Hinglish — Naap Bolo writes them, <strong>reads them back</strong>, and saves them to the customer's page.</p>
       <div class="cta">
-        <a class="btn primary" href="#phone">Try it live</a>
-        <a class="btn ghost" href="#links" data-video>Watch video</a>
+        <a class="btn primary" href="#phone">Try it live <span aria-hidden="true">↓</span></a>
+        <a class="btn ghost" href="#links" data-video>▶ Watch the demo</a>
       </div>
       <a class="btn full mobile-only" href="app/">Open the app full screen</a>
-      <ul class="ticks">
-        <li>No typing — just speak</li>
-        <li>Reads every number back</li>
-        <li>Works offline, no keys, no login</li>
-      </ul>
+      <dl class="facts">
+        <div><dt>0</dt><dd>keys, logins or typing</dd></div>
+        <div><dt>6 s</dt><dd>to a typing fallback if the mic fails</dd></div>
+        <div><dt>100%</dt><dd>read back before saving</dd></div>
+      </dl>
     </div>
 
     <div class="hero-phone" id="phone">
+      <span class="scrawl scrawl-top" aria-hidden="true">it's live — tap the mic!</span>
+      <svg class="arrow" aria-hidden="true" viewBox="0 0 120 80"><path d="M5 10 C 50 0, 95 20, 108 62" fill="none" stroke="#C2402A" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 5"/><path d="M98 58 L109 66 L113 52" fill="none" stroke="#C2402A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="phone-wrap">
         <div class="phone" aria-label="Naap Bolo app running live">
           <iframe id="appFrame" src="app/" allow="microphone; autoplay" title="Naap Bolo app" loading="eager"></iframe>
         </div>
       </div>
-      <p class="hint">Tap the mic and say: <b>“chhaati chaalis, kamar chhattis”</b></p>
+      <p class="hint">Say: <b>“chhaati chaalis, kamar chhattis”</b></p>
       <div class="phone-controls">
-        <label class="switch"><input type="checkbox" id="demoToggle"> <span>Demo mode (no mic needed)</span></label>
-        <a class="small-link" href="app/" target="_blank" rel="noopener">Open full screen ↗</a>
+        <label class="switch"><input type="checkbox" id="demoToggle"> <span>Demo mode <small>(no mic)</small></span></label>
+        <a class="small-link" href="app/" target="_blank" rel="noopener">Full screen ↗</a>
       </div>
       <div class="mic-banner" id="micBanner" hidden>
-        Mic doesn't work inside this frame on your browser.
-        <a href="app/">Open the full screen app</a> or turn on Demo mode.
+        Your browser blocks the mic inside this frame.
+        <a href="app/">Open the full screen app</a> or switch on Demo mode.
       </div>
     </div>
   </section>
 
-  <section class="band peach" id="problem">
-    <div class="wrap two">
-      <div>
-        <span class="eyebrow">The problem</span>
-        <h2>The notebook problem</h2>
-        <p class="sub">Measuring tape in one hand, pencil in the other. Pages get lost, numbers smudge, and the customer gets measured all over again.</p>
-      </div>
-      <div class="scene">
-        <div class="note-card">
-          <span class="scribble">Sunita ji — blouse</span>
-          <span>chest 36 · kamar 3?</span>
-          <span class="smudge">baaju 1… (page torn)</span>
+  <!-- TAPE DIVIDER -->
+  <div class="tape-strip" aria-hidden="true"><span>chhaati chaalis</span><span>kamar chhattis</span><span>baaju das</span><span>lambai atthaais</span><span>गला चौदह</span><span>saadhe chaudah</span><span>chest forty</span><span>Haan, sahi</span><span>chhaati chaalis</span><span>kamar chhattis</span><span>baaju das</span><span>lambai atthaais</span></div>
+
+  <!-- PROBLEM -->
+  <section class="wrap problem">
+    <div class="problem-text">
+      <p class="label">01 — The problem</p>
+      <h2>Tape in one hand.<br><em>Pencil in the other.</em></h2>
+      <p class="body">Measurements live in torn notebooks and smudged pages. When a page goes missing, the customer gets measured all over again — and a wrong kamar means a ruined blouse.</p>
+    </div>
+    <div class="notebook" aria-hidden="true">
+      <span class="nb-title">Sunita ji — blouse</span>
+      <span>chest 36</span>
+      <span>kamar 3<i class="blot"></i></span>
+      <span class="torn">baaju 1… </span>
+      <span class="nb-note">page torn?!</span>
+    </div>
+  </section>
+
+  <!-- HOW: voice → measurements -->
+  <section class="band ink" id="how">
+    <div class="wrap">
+      <p class="label light">02 — How it works</p>
+      <h2 class="light">You speak. <em>It writes.</em></h2>
+
+      <div class="convert">
+        <div class="said-card">
+          <span class="said-label">Tailor says</span>
+          <p>“chhaati chaalis, kamar chhattis, baaju das, lambai <u>atthaais</u>”</p>
+        </div>
+        <span class="convert-arrow" aria-hidden="true">→</span>
+        <div class="tapes" role="img" aria-label="Chest 40, Kamar 36, Baaju 10, Lambai 28 inches">
+          <div class="tape-row"><span>Chest</span><b style="--w:80%">40″</b></div>
+          <div class="tape-row"><span>Kamar</span><b style="--w:72%">36″</b></div>
+          <div class="tape-row"><span>Baaju</span><b style="--w:34%">10″</b></div>
+          <div class="tape-row"><span>Lambai</span><b style="--w:56%">28″</b></div>
         </div>
       </div>
+
+      <ol class="steps">
+        <li><span class="num">1</span><h3>Bolo</h3><p>Hindi, Hinglish, English or Devanagari — whatever comes naturally.</p></li>
+        <li><span class="num">2</span><h3>Sunao</h3><p>The phone reads every number back: “Chest 40, kamar 36 — sahi hai?”</p></li>
+        <li><span class="num">3</span><h3>Haan, sahi</h3><p>Nothing is saved until the tailor taps to confirm. No silent mistakes.</p></li>
+        <li><span class="num">4</span><h3>Save &amp; send</h3><p>Saved to the customer's page. “Ready hai” sends a WhatsApp with the balance.</p></li>
+      </ol>
     </div>
   </section>
 
-  <section class="wrap" id="how">
-    <div class="center"><span class="eyebrow">How it works</span><h2>Four steps, no typing</h2></div>
-    <div class="cards four">
-      <article class="card"><span class="ico mint" aria-hidden="true">🎙️</span><span class="step">STEP 1</span><h3>Bolo</h3><p>“Chhaati chaalis, kamar chhattis, baaju das.” Hindi, Hinglish, English or Devanagari.</p></article>
-      <article class="card"><span class="ico lavender" aria-hidden="true">🔊</span><span class="step">STEP 2</span><h3>Sunao</h3><p>The phone reads every number back: “Chest 40, kamar 36 — sahi hai?”</p></article>
-      <article class="card"><span class="ico butter" aria-hidden="true">✅</span><span class="step">STEP 3</span><h3>Haan, sahi</h3><p>Nothing is saved until the tailor taps “Haan, sahi”. No silent mistakes.</p></article>
-      <article class="card"><span class="ico peach" aria-hidden="true">📒</span><span class="step">STEP 4</span><h3>Save</h3><p>Saved to the customer's page. “Ready hai” sends a WhatsApp with the balance due.</p></article>
+  <!-- CHECKS -->
+  <section class="wrap" id="checks">
+    <div class="checks-head">
+      <p class="label">03 — Safety checks</p>
+      <h2>Voice is messy.<br><em>Naap Bolo asks instead of guessing.</em></h2>
+    </div>
+    <div class="checks">
+      <article class="check feature">
+        <span class="chip">kamar chaudah?</span>
+        <h3>Sound-alike numbers</h3>
+        <p>Chaudah or chaalis? Solah or saath? If a number doesn't fit, the app asks with two big buttons.</p>
+        <div class="ask"><span>Chaalis · 40″</span><span>Chaudah · 14″</span></div>
+      </article>
+      <article class="check"><span class="chip">nahi, bayaalis</span><h3>Corrections</h3><p>Change your mind mid-sentence. The latest number wins.</p></article>
+      <article class="check"><span class="chip">baaju 1½″?</span><h3>Odd numbers</h3><p>Out-of-range values are questioned, never silently saved.</p></article>
+      <article class="check"><span class="chip">chaalis · चालीस · 40</span><h3>Every spelling</h3><p>Saadhe, sava, paune, dedh, dhai — all understood.</p></article>
+      <article class="check"><span class="chip">no mic? no net?</span><h3>Never stuck</h3><p>Silent for 6 seconds? A number pad appears. Offline? It still works — data stays on the phone.</p></article>
     </div>
   </section>
 
-  <section class="band lavender-bg" id="oops">
-    <div class="wrap">
-      <div class="center"><span class="eyebrow">Safety checks</span><h2>When things go wrong</h2><p class="sub">Voice is messy. Naap Bolo asks instead of guessing.</p></div>
-      <div class="cards three">
-        <article class="card"><h3>Chaudah or chaalis?</h3><p>Sound-alike numbers that don't fit (kamar 14) get a question: <b>“Chaalis ya chaudah?”</b> with two big buttons.</p></article>
-        <article class="card"><h3>Corrections</h3><p>“Chhaati chaalis… nahi, bayaalis.” The latest number wins. “Dobara bolo” re-asks just one measurement.</p></article>
-        <article class="card"><h3>Odd numbers</h3><p>Out of range (baaju 1½″) or kamar far bigger than chest? The app asks instead of saving.</p></article>
-        <article class="card"><h3>Noisy shop, no mic</h3><p>If speech fails for 6 seconds, a big number pad and type box appear on the same screen.</p></article>
-        <article class="card"><h3>Accents & spellings</h3><p>chaalis, chalis, chaliis, चालीस, 40 — all the same. Saadhe, sava, paune, dedh, dhai understood.</p></article>
-        <article class="card"><h3>No internet</h3><p>Works offline after the first visit. Data stays on the phone. No account, no API key.</p></article>
+  <!-- WHO -->
+  <section class="band peach">
+    <div class="wrap who">
+      <div>
+        <p class="label">04 — Who it's for</p>
+        <h2>Made for the<br><em>neighbourhood darzi.</em></h2>
+        <p class="body">Tailors across India who work in Hindi or Hinglish, keep dozens of customers in their head, and have no time to type.</p>
       </div>
+      <ul class="people">
+        <li><span class="avatar" style="--c:#C2402A">S</span><div><b>Sunita ji</b><small>Blouse · 36 / 32 / 16</small></div><span class="status">silai</span></li>
+        <li><span class="avatar" style="--c:#22306B">R</span><div><b>Rekha ji</b><small>Salwar suit · 38 / 34 / 18</small></div><span class="status">silai</span></li>
+        <li><span class="avatar" style="--c:#F2B705">I</span><div><b>Imran bhai</b><small>Kurta pyjama · 42 / 38 / 25</small></div><span class="status ready">ready</span></li>
+      </ul>
     </div>
   </section>
 
-  <section class="wrap two" id="who">
-    <div>
-      <span class="eyebrow">Who it's for</span>
-      <h2>Made for the neighbourhood darzi</h2>
-      <p class="sub">Neighbourhood tailors across India who work in Hindi or Hinglish, keep dozens of customers in their head, and have no time to type.</p>
-    </div>
-    <div class="people">
-      <div class="person"><span class="dot red"></span><b>Sunita ji</b><small>Blouse · 36 / 32 / 16</small></div>
-      <div class="person"><span class="dot denim"></span><b>Rekha ji</b><small>Salwar suit · 38 / 34 / 18</small></div>
-      <div class="person"><span class="dot yellow"></span><b>Imran bhai</b><small>Kurta pyjama · 42 / 38 / 25</small></div>
-    </div>
-  </section>
-
-  <section class="band mint-bg" id="links">
-    <div class="wrap">
-      <div class="center"><span class="eyebrow">Links</span><h2>See more</h2></div>
-      <div class="links">
-        <a class="link-card" href="app/"><b>Open app full screen</b><small>best for the microphone</small></a>
-        <a class="link-card" href="https://github.com/ronak13-starts/naap-bolo" target="_blank" rel="noopener"><b>GitHub</b><small>code, tests, docker compose</small></a>
-        <a class="link-card" id="videoLink" href="#" data-pending="Video link coming soon"><b>Demo video</b><small>YouTube, under 3 min</small></a>
-        <a class="link-card" id="deckLink" href="#" data-pending="Pitch deck coming soon"><b>Pitch deck</b><small>PDF</small></a>
-      </div>
+  <!-- LINKS -->
+  <section class="wrap" id="links">
+    <p class="label">05 — Links</p>
+    <h2>See it, <em>read it, run it.</em></h2>
+    <div class="links">
+      <a class="link-card main" href="app/"><span class="lk">App</span><b>Open full screen</b><small>Best for the microphone</small></a>
+      <a class="link-card" id="videoLink" href="#" data-pending="Coming soon"><span class="lk">Video</span><b>Watch the demo</b><small>Under 3 minutes</small></a>
+      <a class="link-card" id="deckLink" href="#" data-pending="Coming soon"><span class="lk">Deck</span><b>Pitch deck</b><small>PDF</small></a>
+      <a class="link-card" href="https://github.com/ronak13-starts/naap-bolo" target="_blank" rel="noopener"><span class="lk">Code</span><b>GitHub</b><small>docker compose up</small></a>
     </div>
   </section>
 </main>
 
-<footer class="foot">Built for Scaler × Wispr Flow · India Runs on Voice · MIT licensed</footer>
+<footer class="foot">
+  <span class="foot-logo">Naap Bolo</span>
+  <span>Built for Scaler × Wispr Flow · India Runs on Voice · MIT licensed</span>
+</footer>
 
 <script src="site/site.js" defer></script>
 </body>

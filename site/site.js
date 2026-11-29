@@ -14,7 +14,7 @@
     // as big as the screen allows: full size on tall screens, never wider than the column
     const maxH = window.innerWidth > 980 ? window.innerHeight - 70 : Infinity;
     const s = Math.max(0.5, Math.min(1, (col - 4) / 414, maxH / 868));
-    wrap.style.setProperty('--s', s.toFixed(3));
+    wrap.parentElement.style.setProperty('--s', s.toFixed(3));
   }
   fit();
   window.addEventListener('resize', fit);
