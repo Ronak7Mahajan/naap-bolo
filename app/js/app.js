@@ -5,6 +5,7 @@ import { parseBest, parseIntro, parseCommand, parseNumberText, parse, matchCusto
 import { FIELDS, LABELS, LABELS_HI, checkAll, flagKey, filled } from './validate.js';
 import { buildMessage, waLink, rupees, normalisePhone } from './whatsapp.js';
 import { setDemo, isDemo, nextDemoOrder } from './demo.js';
+import { understand } from './ai.js';
 
 const $app = document.getElementById('app');
 const $toast = document.getElementById('toast');
@@ -85,7 +86,11 @@ const ui = {
   listening: false, interim: '', heard: '', preview: {}, fallback: false, fallbackWhy: '', padField: null, padBuf: '',
   accepted: new Set(), relistenField: null, ordersFilter: 'all', spokenSig: '', lastSaved: null, sentVia: 'wa',
   ctl: null, speaker: null, speakIdx: -1, speakDone: false, soundless: false, autoListen: false,
+  confirmIntro: false, askField: null, skipped: new Set(), thinking: false, savedMode: 'new',
 };
+
+// Every order asks for these, one by one, until said or skipped.
+const REQUIRED = ['chest', 'kamar', 'baaju', 'lambai', 'gala'];
 let route = { name: 'home', args: [] };
 
 function newDraft(extra = {}) {
@@ -145,7 +150,7 @@ function startListening(kind, extra = {}) {
   render();
   ui.ctl = listen({
     kind, ...extra,
-    onInterim(text) { if (!ui.listening) return; ui.interim = text; if (kind !== 'intro') ui.preview = previewFrom(text, kind, extra.field); render(); },
+    onInterim(text) { if (!ui.listening) return; ui.interim = text; if (kind === 'measure' || kind === 'field') ui.preview = previewFrom(text, kind, extra.field); render(); },
     onSoftFail() { if (!ui.fallback) { ui.fallback = true; ui.fallbackWhy = 'timeout'; render(); } },
     onFinal(text, alts) { ui.ctl = null; ui.listening = false; ui.preview = {}; HANDLERS[kind](text, alts, extra); },
     onError(reason) {
@@ -183,54 +188,162 @@ const HANDLERS = {
       const o = store.ordersOf(who.id).find((x) => x.status === 'silai');
       if (o) { go(`ready/${o.id}`); return; }
     }
-    const r = parseIntro(text, store.customers());
-    if (!draft) draft = newDraft();
-    if (r.name) { draft.name = r.name; draft.customerId = r.customerId; }
-    if (r.garment) draft.garment = r.garment;
-    if (r.deliveryDate) { draft.deliveryDate = r.deliveryDate; draft.deliveryText = r.deliveryText; }
-    if (r.advance != null) draft.advance = r.advance;
-    if (r.total != null) draft.total = r.total;
-    if (draft.name && draft.garment) { go('measure', { listen: true }); return; }
-    toast(draft.name ? 'Kapda bhi boliye — “blouse”, “kurta”…' : 'Customer ka naam boliye ya likhiye');
-    render();
+    applyIntro(text);
+  },
+  confirm(text) {
+    ui.heard = text;
+    const cmd = parseCommand(text);
+    if (cmd === 'confirm') { confirmIntroYes(); return; }
+    if (cmd === 'reject' || cmd === 'repeat') { confirmIntroNo(); return; }
+    applyIntro(text); // they said a new name / garment instead
   },
   measure(text, alts) {
     ui.heard = text;
     const cmd = parseCommand(text);
     const m = draft.measurements;
-    if (cmd === 'confirm' && filled(m).length && !openFlags().length) { go('summary'); return; }
+    if (cmd === 'confirm' && filled(m).length && !openFlags().length && !missingFields().length) { go('summary'); return; }
     if (cmd === 'repeat') { go('relisten'); return; }
     applyMeasureText(alts && alts.length ? alts : [text]);
   },
-  field(text, alts, { field }) {
+  async field(text, alts, { field, inline }) {
     ui.heard = text;
-    // keywords win ("kamar battis"); a bare number goes to the field being re-asked
+    const cmd = parseCommand(text);
+    if (inline && /\b(chhodo|chodo|skip|nahi pata|baad mein)\b/i.test(text)) { ui.skipped.add(field); nextStep(); return; }
+    // keywords win ("kamar battis"); a bare number goes to the field being asked
     const r = parse(text, { unit: draft.unit, existing: NO_POSITIONAL });
-    let got = false;
-    for (const f of FIELDS) if (r[f] != null) { setM(f, r[f]); got = true; }
-    if (!got) {
+    const got = [];
+    for (const f of FIELDS) if (r[f] != null) { setM(f, r[f]); got.push(f); }
+    if (!got.length) {
       const v = parseNumberText(text);
-      if (v != null) { setM(field, v); got = true; }
+      if (v != null) { setM(field, v); got.push(field); }
     }
-    if (got) { go('measure'); return; }
-    toast('Number samajh nahi aaya — dobara boliye');
-    render();
+    if (!got.length && cmd !== 'confirm') {
+      ui.thinking = true; render();
+      const ai = await understand(text, 'field', { askedField: field });
+      ui.thinking = false;
+      if (ai) for (const f of FIELDS) if (ai.measurements[f] != null) { setM(f, ai.measurements[f]); got.push(f); }
+    }
+    if (!got.length) {
+      toast('Number samajh nahi aaya — dobara boliye');
+      render();
+      if (inline) {
+        speakThen({ roman: `${LABELS[field]} dobara boliye`, hi: `${LABELS_HI[field]} दोबारा बोलिए` }, () => {
+          if (route.name === 'measure' && !ui.listening && !ui.fallback) startListening('field', { field, inline: true });
+        });
+      }
+      return;
+    }
+    if (!inline) { go('measure'); return; }
+    // per-measurement read-back: "Kamar 36." then the next question
+    const said = got.map((f) => ({ roman: `${LABELS[f]} ${fmtNum(draft.measurements[f])}.`, hi: `${LABELS_HI[f]} ${sayHindi(draft.measurements[f])}।` }));
+    nextStep({ roman: said.map((x) => x.roman).join(' '), hi: said.map((x) => x.hi).join(' ') });
   },
 };
+
+async function applyIntro(text) {
+  if (!draft) draft = newDraft();
+  const local = parseIntro(text, store.customers());
+  // AI (when available) understands any garment and messy sentences; the local parser is the fallback
+  ui.thinking = true; render();
+  const ai = await understand(text, 'intro', { customers: store.customers().map((c) => c.name) });
+  ui.thinking = false;
+  if (route.name !== 'new') return;
+  const name = (ai && ai.name) || local.name;
+  if (name) {
+    const match = matchCustomer(name, store.customers());
+    draft.name = match ? match.name : name;
+    draft.customerId = match ? match.id : null;
+  }
+  const garment = (ai && ai.garment) || local.garment;
+  if (garment) draft.garment = cap(garment);
+  const delText = local.deliveryText || (ai && ai.deliveryText) || '';
+  if (delText) { draft.deliveryText = delText; draft.deliveryDate = local.deliveryDate || parseIntro(`delivery ${delText}`).deliveryDate; }
+  const adv = local.advance ?? (ai ? ai.advance : null);
+  const tot = local.total ?? (ai ? ai.total : null);
+  if (adv != null) draft.advance = adv;
+  if (tot != null) draft.total = tot;
+  if (draft.name && draft.garment) { askIntroConfirm(); return; }
+  const msg = draft.name ? `${draft.name} — kapda kya hai? Boliye: blouse, kurta, sherwani…` : 'Customer ka naam boliye';
+  toast(msg);
+  render();
+  speakThen({ roman: msg, hi: draft.name ? `${draft.name} — कपड़ा क्या है?` : 'ग्राहक का नाम बोलिए' }, () => {
+    if (route.name === 'new' && !ui.listening && !ui.fallback) startListening('intro');
+  });
+}
+
+/** "Naam Imran bhai, kapda Sherwani — sahi hai?" then listens for haan / nahi. */
+function askIntroConfirm() {
+  ui.confirmIntro = true;
+  render();
+  const line = { roman: `Naam ${draft.name}, kapda ${draft.garment} — sahi hai?`, hi: `नाम ${draft.name}, कपड़ा ${draft.garment} — सही है?` };
+  speakThen(line, () => {
+    if (route.name === 'new' && ui.confirmIntro && !ui.listening && !ui.fallback) startListening('confirm');
+  });
+}
+function confirmIntroYes() { ui.confirmIntro = false; go('measure', { listen: true }); }
+function confirmIntroNo() {
+  ui.confirmIntro = false;
+  draft.name = ''; draft.garment = ''; draft.customerId = null;
+  render();
+  speakThen({ roman: 'Theek hai, naam aur kapda phir se boliye', hi: 'ठीक है, नाम और कपड़ा फिर से बोलिए' }, () => {
+    if (route.name === 'new' && !ui.listening) startListening('intro');
+  });
+}
+
+/** Speak a line (if read-back is on), then run next. */
+function speakThen(line, next) {
+  if (ui.speaker) { ui.speaker.cancel(); ui.speaker = null; }
+  if (!store.settings().readBack) { setTimeout(next, 250); return; }
+  ui.speaker = speak([line], { onEnd: () => { ui.speaker = null; setTimeout(next, 200); } });
+  if (ui.speaker.mode === 'none' && !ui.soundless) { ui.soundless = true; render(); }
+}
+
+const missingFields = () => (draft ? REQUIRED.filter((f) => draft.measurements[f] == null && !ui.skipped.has(f)) : []);
+
+/**
+ * Drives the measurement conversation: odd number? ask. Field missing? ask for it by voice.
+ * All done? read everything back and wait for "Haan, sahi".
+ */
+function nextStep(prefix = null) {
+  if (!draft || route.name !== 'measure') return;
+  const flags = openFlags();
+  if (flags.length) { ui.askField = null; render(); showCard(); ui.spokenSig = ''; readBackMeasure(); return; }
+  const miss = missingFields()[0];
+  if (miss) {
+    ui.askField = miss;
+    render(); showCard();
+    const line = {
+      roman: `${prefix ? `${prefix.roman} ` : ''}Ab ${LABELS[miss].toLowerCase()} boliye.`,
+      hi: `${prefix ? `${prefix.hi} ` : ''}अब ${LABELS_HI[miss]} बोलिए।`,
+    };
+    speakThen(line, () => {
+      if (route.name === 'measure' && ui.askField === miss && !ui.listening && !ui.fallback) startListening('field', { field: miss, inline: true });
+    });
+    return;
+  }
+  ui.askField = null;
+  ui.spokenSig = '';
+  render(); showCard();
+  readBackMeasure();
+}
 
 function setM(field, v) {
   draft.measurements[field] = v;
   for (const k of [...ui.accepted]) if (k.startsWith(`${field}:`)) ui.accepted.delete(k);
 }
 
-function applyMeasureText(alts) {
+async function applyMeasureText(alts) {
   const best = parseBest(alts, { existing: draft.measurements, unit: draft.unit });
   let got = 0;
   if (best) for (const f of FIELDS) if (best[f] != null) { setM(f, best[f]); got++; }
+  if (!got) {
+    ui.thinking = true; render();
+    const ai = await understand(alts[0], 'measure');
+    ui.thinking = false;
+    if (ai) for (const f of FIELDS) if (ai.measurements[f] != null) { setM(f, ai.measurements[f]); got++; }
+  }
   if (!got) toast('Naap samajh nahi aaya — “chhaati chaalis” jaise boliye');
-  render();
-  showCard();
-  readBackMeasure();
+  nextStep();
 }
 
 function showCard() {
@@ -382,6 +495,7 @@ SCREENS.new = {
   enter() {
     if (!draft) draft = newDraft();
     resetVoiceUi();
+    ui.confirmIntro = false;
     if (ui.autoListen && !(draft.name && draft.garment)) startListening('intro');
   },
   view() {
@@ -391,7 +505,11 @@ SCREENS.new = {
     const opts = store.customers().map((c) => `<option value="${esc(c.name)}">`).join('');
     const mi = (f) => `<div class="fld sm"><label for="m-${f}">${LABELS[f]}</label><input id="m-${f}" class="inp num" inputmode="decimal" data-bind="m.${f}" value="${m[f] ?? ''}" placeholder="—"></div>`;
     return `<div class="screen paper">${strip()}<div class="body">
-      <div class="head">${back('home')}<div class="stack"><span class="kicker">khaali parchi</span><span class="title">Naya order</span></div></div>
+      <div class="head">${back(d.editId ? 'summary' : 'home')}<div class="stack"><span class="kicker">${d.editId ? 'order badlo' : 'khaali parchi'}</span><span class="title">${d.editId ? 'Naam / kapda' : 'Naya order'}</span></div></div>
+      ${ui.thinking ? '<div class="live-note">🤔 samajh raha hoon…</div>' : ''}
+      ${ui.confirmIntro && !ui.thinking ? `<div class="card st-red" style="margin-top:14px"><span class="badge">sahi hai?</span>
+        <div class="q"><span class="spk">${I.speaker()}</span><span>“Naam ${esc(d.name)}, kapda ${esc(d.garment)} — sahi hai?”</span></div>
+        <div class="btns"><button class="btn denim" data-act="introYes">Haan, sahi</button><button class="btn out" data-act="introNo">Nahi, badlo</button></div></div>` : ''}
       ${ui.interim ? `<div class="live-note" aria-live="polite">${ui.listening ? '🎙 ' : ''}${esc(ui.interim)}</div>`
     : ui.fallback && ui.fallbackWhy ? `<div class="live-note" style="font-family:var(--body);font-size:16px;color:#C2402A">${ui.listening ? 'Awaaz nahi aa rahi — ' : 'Awaaz nahi pakdi — '}naam aur kapda likhiye, naap agle page pe.</div>`
     : ui.listening ? '<div class="live-note" aria-live="polite">🎙 sun raha hoon…</div>' : ''}
@@ -407,7 +525,7 @@ SCREENS.new = {
         <div class="fld sm"><label for="nAdv">Advance ₹</label><input id="nAdv" data-keep class="inp soft" inputmode="numeric" data-bind="advance" value="${d.advance ?? ''}" placeholder="“paanch sau”"></div>
         <div class="fld sm"><label for="nTot">Kul ₹</label><input id="nTot" data-keep class="inp soft" inputmode="numeric" data-bind="total" value="${d.total ?? ''}" placeholder="“baarah sau”"></div>
       </div>
-      <div id="nextRow" style="margin:12px 22px 0;text-align:center"${d.name && d.garment ? '' : ' hidden'}><button class="link-btn" data-act="go" data-arg="measure">Aage chalo → naap check karo</button></div>
+      <div id="nextRow" style="margin:12px 22px 0;text-align:center"${d.name && d.garment && !ui.confirmIntro ? '' : ' hidden'}><button class="link-btn" data-act="go" data-arg="${d.editId ? 'summary' : 'measure'}">${d.editId ? 'Ho gaya → parchi dekho' : 'Aage chalo → naap check karo'}</button></div>
       </div>
       <div class="foot"><div class="dock denim st-white" style="padding:18px 20px 20px;gap:10px">
         <span class="dock-note sm">ek saath bolo: “naya order, Sunita ji, blouse”</span>
@@ -425,8 +543,9 @@ SCREENS.measure = {
   enter() {
     if (!draft) { go('new'); return; }
     resetVoiceUi();
+    ui.askField = null;
     if (ui.autoListen && !ui.fallback) startListening('measure');
-    else { showCard(); readBackMeasure(); }
+    else nextStep();
   },
   view() {
     if (!draft) return '';
@@ -445,6 +564,14 @@ SCREENS.measure = {
       card = `<div class="card st-red"><span class="badge">check karo!</span>
         <div class="q"><span class="spk">${I.speaker()}</span><span>“${esc(q.roman)}”</span></div>
         <div class="btns">${buttons}</div></div>`;
+    } else if (ui.thinking) {
+      card = '<div class="card"><div class="q"><span class="spk">🤔</span><span>samajh raha hoon…</span></div></div>';
+    } else if (ui.askField) {
+      const f = ui.askField;
+      card = `<div class="card st-red"><span class="badge">${missingFields().length} baaki</span>
+        <div class="q"><span class="spk">${I.speaker()}</span><span>${ui.listening ? `🎙 ${LABELS[f]} boliye…` : `“Ab ${LABELS[f].toLowerCase()} boliye”`}</span></div>
+        <div class="btns">${ui.listening ? '<button class="btn out" data-act="stopListen">Ruko</button>' : `<button class="btn denim" data-act="askNow">${I.mic(20)} ${LABELS[f]} bolo</button>`}
+          <button class="btn out" data-act="skipField" data-arg="${f}">Chhodo</button></div></div>`;
     } else if (!ui.listening && filled(d.measurements).length) {
       card = `<div class="card st-red"><span class="badge">check karo!</span>
         <button class="q" data-act="sayAgain" style="text-align:left"><span class="spk">${I.speaker()}</span><span>“${esc(confirmText(d.measurements, d.unit))} — sahi hai?”</span></button>
@@ -454,9 +581,9 @@ SCREENS.measure = {
     }
     const said = ui.interim || ui.heard;
     return `<div class="screen paper">${strip()}<div class="body">
-      <div class="head">${back('new')}<div class="stack"><span class="kicker">${d.from === 'reuse' ? 'wahi naap, naya order' : 'naya order'}</span><span class="title">${esc(d.name || 'Customer')} · ${esc(d.garment || 'Kapda')}</span></div></div>
+      <div class="head">${back('new')}<div class="stack"><span class="kicker">${d.editId ? 'order badlo' : d.from === 'reuse' ? 'wahi naap, naya order' : 'naya order'}</span><span class="title">${esc(d.name || 'Customer')} · ${esc(d.garment || 'Kapda')}</span></div></div>
       <div class="said denim st-white"><small>AAPNE BOLA</small><p class="${said ? '' : 'dim'}">“${esc(said || 'chhaati chaalis, kamar chhattis, baaju das…')}”</p></div>
-      <div class="tapes">${tapes(m, d.unit, { listening: ui.listening, flagged: flags.map((f) => f.field), sel: ui.fallback ? (ui.padField || 'chest') : null })}</div>
+      <div class="tapes">${tapes(m, d.unit, { listening: ui.listening, flagged: flags.map((f) => f.field), sel: ui.fallback ? (ui.padField || ui.askField || 'chest') : ui.askField })}</div>
       ${card}
       ${fallbackPanel()}
       </div>
@@ -559,8 +686,8 @@ SCREENS.summary = {
       ${ui.soundless ? '<div style="margin:6px 22px 0" class="sound-note">🔇 Sound nahi mili — upar padh ke check kijiye</div>' : ''}
       </div>
       <div class="foot actions">
-        <button class="btn big denim st-white" data-act="save">Haan, save karo</button>
-        <button class="btn out" data-act="relisten">Kuch badalna hai</button>
+        <button class="btn big denim st-white" data-act="save">${d.editId ? 'Haan, update karo' : 'Haan, save karo'}</button>
+        <div class="btns"><button class="btn out" data-act="relisten">Naap badlo</button><button class="btn out" data-act="go" data-arg="new">Naam / kapda badlo</button></div>
       </div></div>`;
   },
 };
@@ -572,7 +699,7 @@ SCREENS.saved = {
     return `<div class="screen paper">${strip()}<div class="body">
       <div class="hero">
         <div class="okbadge denim st-white">${I.check(48)}</div>
-        <h1>Order save ho gaya</h1>
+        <h1>${ui.savedMode === 'edit' ? 'Order update ho gaya' : 'Order save ho gaya'}</h1>
         <span>${o ? `${esc(name)} ka ${esc(o.garment.toLowerCase())}, ${esc(deliveryLabel(o))}` : ''}</span>
       </div>
       <div class="ribbon tape">Delivery list mein jud gaya</div>
@@ -641,7 +768,7 @@ SCREENS.history = {
         <div class="kv"><span>Haal</span><b><span class="pill${o.status === 'ready' ? ' ready' : ''}">${o.status}</span></b></div></div>`
     : '<div class="example" style="margin:20px 22px 0">Is customer ka abhi koi order nahi.</div>'}
       </div>
-      <div class="foot actions"><div class="btns">
+      <div class="foot actions">${o ? `<button class="btn out" data-act="editOrder" data-arg="${o.id}">✏️ Is order ka naap / details badlo</button>` : ''}<div class="btns">
         <button class="btn out" data-act="reuse" data-arg="${c.id}|${o ? o.id : ''}">Wahi naap lo</button>
         ${o ? `<button class="btn denim st-white" data-act="go" data-arg="ready/${o.id}">${o.status === 'ready' ? 'Message dobara' : 'Ready hai'}</button>` : `<button class="btn denim st-white" data-act="newOrder">Naya order</button>`}
       </div></div></div>`;
@@ -784,7 +911,7 @@ SCREENS.settings = {
 const ACTIONS = {
   go: (arg) => go(arg),
   focus: (id) => { const el = document.getElementById(id); if (el) el.focus(); },
-  newOrder(arg) { draft = newDraft(); ui.accepted.clear(); ui.heard = ''; ui.relistenField = null; go('new', { listen: arg === 'listen' }); },
+  newOrder(arg) { draft = newDraft(); ui.accepted.clear(); ui.skipped = new Set(); ui.heard = ''; ui.relistenField = null; go('new', { listen: arg === 'listen' }); },
   newMic() {
     if (ui.listening) { ui.ctl && ui.ctl.stop(); return; }
     if (draft && draft.name && draft.garment) { go('measure', { listen: true }); return; }
@@ -795,6 +922,21 @@ const ACTIONS = {
     else startListening('measure');
   },
   stopListen() { if (ui.ctl) ui.ctl.stop(); },
+  introYes() { stopAll(); confirmIntroYes(); },
+  introNo() { stopAll(); confirmIntroNo(); },
+  askNow() { if (ui.askField) startListening('field', { field: ui.askField, inline: true }); },
+  skipField(f) { stopAll(); ui.skipped.add(f); nextStep(); },
+  editOrder(oid) {
+    const o = store.order(oid);
+    if (!o) return;
+    const c = store.customer(o.customerId);
+    draft = newDraft({
+      editId: o.id, customerId: o.customerId, name: c ? c.name : '', garment: o.garment, measurements: { ...o.measurements },
+      unit: unitOf(o), deliveryText: o.deliveryText || '', deliveryDate: o.deliveryDate, advance: o.advance ?? null, total: o.total ?? null,
+    });
+    ui.accepted.clear(); ui.skipped = new Set(FIELDS.filter((f) => o.measurements[f] == null)); ui.heard = ''; ui.relistenField = null;
+    go('summary');
+  },
   showPad() { ui.fallback = true; ui.fallbackWhy = ''; render(); const el = document.getElementById('typeIn'); if (el) el.focus(); },
   selField(f) { if (route.name !== 'measure') return; ui.fallback = true; ui.padField = f; ui.padBuf = ''; render(); },
   typeSubmit() {
@@ -822,11 +964,9 @@ const ACTIONS = {
     const val = parseFloat(v);
     setM(f, val);
     for (const fl of checkAll(draft.measurements, draft.unit)) if (fl.field === f) ui.accepted.add(flagKey(fl));
-    render();
-    showCard();
-    readBackMeasure();
+    nextStep();
   },
-  accept(key) { ui.accepted.add(key); render(); showCard(); readBackMeasure(); },
+  accept(key) { ui.accepted.add(key); nextStep(); },
   relisten(field) { ui.relistenField = field || null; go('relisten'); },
   pickRelisten(f) { ui.relistenField = f; ui.padField = f; ui.padBuf = ''; stopAll(); ui.preview = {}; render(); if (!ui.fallback) startListening('field', { field: f }); },
   sayAgain() {
@@ -836,7 +976,17 @@ const ACTIONS = {
   save() {
     const d = draft;
     if (!d || !d.name.trim()) { toast('Customer ka naam likhiye'); const el = document.getElementById('sName'); if (el) el.focus(); return; }
-    if (!filled(d.measurements).length) { toast('Pehle naap boliye'); go('measure'); return; }
+    if (!filled(d.measurements).length || missingFields().length) { toast('Pehle saare naap boliye'); go('measure'); return; }
+    if (d.editId) {
+      const c0 = store.customer(d.customerId);
+      if (c0 && d.name.trim() && c0.name !== d.name.trim()) store.updateCustomer(c0.id, { name: d.name.trim() });
+      store.updateOrder(d.editId, {
+        garment: d.garment || 'Kapda', measurements: { ...d.measurements }, unit: d.unit,
+        deliveryDate: d.deliveryDate || store.todayISO(7), deliveryText: d.deliveryText || '', advance: d.advance || 0, total: d.total ?? null,
+      });
+      ui.lastSaved = d.editId; ui.savedMode = 'edit'; draft = null; go('saved'); return;
+    }
+    ui.savedMode = 'new';
     let c = d.customerId ? store.customer(d.customerId) : null;
     if (!c) c = matchCustomer(d.name, store.customers());
     if (!c) c = store.addCustomer(d.name);
@@ -856,7 +1006,7 @@ const ACTIONS = {
     const c = store.customer(cid);
     const o = store.order(oid);
     draft = newDraft({ customerId: cid, name: c ? c.name : '', garment: o ? o.garment : '', measurements: o ? { ...o.measurements } : {}, unit: o ? unitOf(o) : store.settings().unit, from: 'reuse' });
-    ui.accepted.clear(); ui.heard = ''; ui.relistenField = null;
+    ui.accepted.clear(); ui.skipped = new Set(); ui.heard = ''; ui.relistenField = null;
     go('measure');
   },
   replay() { const [cid, oid] = route.args; stopAll(); SCREENS.speaking.enter(cid, oid); },

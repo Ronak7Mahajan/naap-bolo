@@ -75,7 +75,7 @@ const FIELD_WORDS = {
   chest: ['chhaati', 'chhati', 'chaati', 'chati', 'chhatee', 'seena', 'sina', 'sine', 'chest', 'bust', 'chhaatii'],
   kamar: ['kamar', 'kamr', 'kammar', 'kamara', 'waist', 'vaist'],
   baaju: ['baaju', 'baju', 'bazu', 'baazu', 'baajuu', 'aasteen', 'asteen', 'astin', 'sleeve', 'sleeves', 'baah', 'bahi'],
-  lambai: ['lambai', 'lambaai', 'lambayi', 'lambaee', 'lanbai', 'lambaaii', 'length', 'lenth', 'lamba', 'lambi', 'lenght'],
+  lambai: ['lambai', 'lambaai', 'lambayi', 'lambaee', 'lanbai', 'lambaaii', 'length', 'lenth', 'lamba', 'lambi', 'lenght', 'height', 'hight', 'heigth', 'unchai', 'unchaai'],
   gala: ['gala', 'gale', 'galaa', 'neck', 'collar', 'kalar', 'kolar'],
 };
 const FIELD_KEY = new Map();
