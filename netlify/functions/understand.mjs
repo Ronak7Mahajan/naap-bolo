@@ -30,7 +30,8 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'POST only' });
-  const key = process.env.GEMINI_API_KEY;
+  // tolerate a key pasted with spaces, quotes or a trailing newline
+  const key = String(process.env.GEMINI_API_KEY || '').trim().replace(/^["'`]+|["'`]+$/g, '').trim();
   if (!key) return json(501, { error: 'key not set' });
 
   let body;
@@ -66,7 +67,7 @@ export default async (req) => {
       return json(200, { ...parsed, model });
     } catch (e) { tried.push(`${model}:${e.name}`); }
   }
-  return json(502, { error: 'ai unavailable', tried });
+  return json(502, { error: 'ai unavailable', tried, keyShape: `${key.slice(0, 3)}… length ${key.length}` });
 };
 
 export const config = { path: '/api/understand' };
