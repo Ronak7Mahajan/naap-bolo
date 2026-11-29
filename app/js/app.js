@@ -151,6 +151,8 @@ function startListening(kind, extra = {}) {
     onError(reason) {
       ui.ctl = null; ui.listening = false; ui.preview = {};
       ui.fallback = true; ui.fallbackWhy = reason;
+      // when embedded in the showcase site, let the page offer "open full screen"
+      if (window.self !== window.top) { try { window.parent.postMessage({ type: 'naapbolo-mic', reason }, location.origin); } catch (e) { /* ignore */ } }
       if (kind === 'intro') toast('Awaaz nahi pakdi — naam likhiye');
       render();
     },

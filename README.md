@@ -17,17 +17,18 @@ Built for **Scaler × Wispr Flow "India Runs on Voice" — Round 2 (prototype)**
 docker compose up
 ```
 
-Open **http://localhost:3000**. No keys, no `.env`, no other steps. (Add `--build` after changing files.)
+Open **http://localhost:3000** — the showcase website, with the app running live in a phone frame. The app alone is at **http://localhost:3000/app/**. No keys, no `.env`, no other steps. (Add `--build` after changing files.)
 
-Without Docker (Node 18+): `node tools/serve.mjs`, then open http://localhost:3000.
+Without Docker (Node 18+): `node tools/serve.mjs`, then open http://localhost:3000 (site) or http://localhost:3000/app/ (app).
 
 ## Try the voice
 
-- Use **Chrome or Edge** and allow the microphone. Speech recognition needs **HTTPS or localhost**, so `http://localhost:3000` works on a computer. On a phone, use the live link (HTTPS).
+- Use **Chrome or Edge** and allow the microphone. For the best mic reliability open the app full screen (`/app/`); inside the website's phone frame some browsers block the mic, and the page then shows an "Open full screen app" banner.
+-  Speech recognition needs **HTTPS or localhost**, so `http://localhost:3000` works on a computer. On a phone, use the live link (HTTPS).
 - Tap the mic and say: *"Naya order, Sunita ji, blouse"* → then *"chhaati chaalis, kamar chhattis, baaju das, lambai atthaais"*.
 - The app reads the numbers back and asks about odd ones (*"Chaalis ya chaudah?"*). It only saves after you tap **"Haan, sahi"** and **"Haan, save karo"**.
 
-**Demo mode (no mic needed):** open `http://localhost:3000/?demo=1` or turn on *Demo mode* in Settings. Four scripted orders (Hinglish, English numbers, a confusable "chaudah", and Devanagari) go through the same parser and screens. Settings → **Reset demo data** loads sample customers (Sunita ji, Rekha ji, Imran bhai).
+**Demo mode (no mic needed):** flip the *Demo mode* switch under the phone on the website, open `http://localhost:3000/app/?demo=1`, or turn on *Demo mode* in Settings. Four scripted orders (Hinglish, English numbers, a confusable "chaudah", and Devanagari) go through the same parser and screens. Settings → **Reset demo data** loads sample customers (Sunita ji, Rekha ji, Imran bhai).
 
 ## Tests
 
@@ -54,7 +55,9 @@ No backend, no accounts, no API keys, no paid services. Data stays in the phone'
 ## Project structure
 
 ```
-app/                 the app (served at / by nginx)
+index.html           showcase website (served at /)
+site/                website CSS + JS (pastel look, phone frame, demo toggle)
+app/                 the app (served at /app/)
   index.html
   css/app.css
   fonts/             Baloo 2, Mukta, Caveat (woff2, self-hosted)

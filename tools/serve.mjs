@@ -1,9 +1,9 @@
-// Tiny static server for local dev without Docker: node tools/serve.mjs → http://localhost:3000
+// Tiny static server for local dev without Docker: node tools/serve.mjs → site at http://localhost:3000, app at /app/
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-const root = join(process.cwd(), 'app');
+const root = process.cwd(); // site at /, app at /app/
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.woff2': 'font/woff2' };
 createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^[\\/]+/, '');

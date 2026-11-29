@@ -30,6 +30,8 @@ done
 BODY=$(curl -fsS http://localhost:3000/)
 echo "$BODY" | grep -q "Naap Bolo" || { echo "FAIL: body lacks 'Naap Bolo'"; exit 1; }
 if echo "$BODY" | grep -q "Welcome to nginx"; then echo "FAIL: default nginx page"; exit 1; fi
-curl -fsS -o /dev/null http://localhost:3000/js/app.js || { echo "FAIL: app.js not served"; exit 1; }
-curl -fsS -o /dev/null http://localhost:3000/fonts/mukta-400.woff2 || { echo "FAIL: fonts not served"; exit 1; }
-echo "PASS: http://localhost:3000 serves Naap Bolo"
+APP=$(curl -fsS http://localhost:3000/app/)
+echo "$APP" | grep -q "js/app.js" || { echo "FAIL: /app/ does not serve the app"; exit 1; }
+curl -fsS -o /dev/null http://localhost:3000/app/js/app.js || { echo "FAIL: app.js not served"; exit 1; }
+curl -fsS -o /dev/null http://localhost:3000/app/fonts/mukta-400.woff2 || { echo "FAIL: fonts not served"; exit 1; }
+echo "PASS: http://localhost:3000 serves the Naap Bolo site and /app/ serves the app"
