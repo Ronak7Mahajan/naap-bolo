@@ -11,8 +11,9 @@
   // Scale the 414×868 device to fit the column / screen.
   function fit() {
     const col = wrap.parentElement.clientWidth;
-    const maxH = window.innerHeight - 140;
-    const s = Math.max(0.42, Math.min(1, (col - 8) / 414, maxH / 868, window.innerWidth > 700 ? 0.86 : 1));
+    // as big as the screen allows: full size on tall screens, never wider than the column
+    const maxH = window.innerWidth > 980 ? window.innerHeight - 70 : Infinity;
+    const s = Math.max(0.5, Math.min(1, (col - 4) / 414, maxH / 868));
     wrap.style.setProperty('--s', s.toFixed(3));
   }
   fit();

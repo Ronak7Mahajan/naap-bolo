@@ -1,5 +1,5 @@
 // Offline after first load: cache-first for the app shell (bump CACHE when files change).
-const CACHE = 'naapbolo-v3';
+const CACHE = 'naapbolo-v4';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/speech.js', 'js/parser.js', 'js/store.js',
   'js/validate.js', 'js/whatsapp.js', 'js/demo.js', 'icon.svg', 'manifest.webmanifest',
   'fonts/baloo2.woff2', 'fonts/caveat.woff2', 'fonts/mukta-400.woff2', 'fonts/mukta-500.woff2',

@@ -392,8 +392,9 @@ SCREENS.new = {
     const mi = (f) => `<div class="fld sm"><label for="m-${f}">${LABELS[f]}</label><input id="m-${f}" class="inp num" inputmode="decimal" data-bind="m.${f}" value="${m[f] ?? ''}" placeholder="—"></div>`;
     return `<div class="screen paper">${strip()}<div class="body">
       <div class="head">${back('home')}<div class="stack"><span class="kicker">khaali parchi</span><span class="title">Naya order</span></div></div>
-      ${ui.listening || ui.interim ? `<div class="live-note" aria-live="polite">${ui.listening ? '🎙 ' : ''}${esc(ui.interim || 'sun raha hoon…')}</div>`
-    : ui.fallback && ui.fallbackWhy ? '<div class="live-note" style="font-family:var(--body);font-size:16px;color:#C2402A">Awaaz nahi pakdi — naam aur kapda likhiye, naap agle page pe.</div>' : ''}
+      ${ui.interim ? `<div class="live-note" aria-live="polite">${ui.listening ? '🎙 ' : ''}${esc(ui.interim)}</div>`
+    : ui.fallback && ui.fallbackWhy ? `<div class="live-note" style="font-family:var(--body);font-size:16px;color:#C2402A">${ui.listening ? 'Awaaz nahi aa rahi — ' : 'Awaaz nahi pakdi — '}naam aur kapda likhiye, naap agle page pe.</div>`
+    : ui.listening ? '<div class="live-note" aria-live="polite">🎙 sun raha hoon…</div>' : ''}
       <div class="form">
         <div class="fld"><label for="nName">Customer ka naam</label><input id="nName" data-keep class="inp" list="custList" data-bind="name" value="${esc(d.name)}" placeholder="bolo: “Sunita ji”" autocomplete="off"><datalist id="custList">${opts}</datalist></div>
         <div class="fld"><label for="nGarm">Kapda</label><input id="nGarm" data-keep class="inp" list="garmList" data-bind="garment" value="${esc(d.garment)}" placeholder="bolo: “blouse” / “kurta”" autocomplete="off">
