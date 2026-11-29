@@ -48,6 +48,7 @@ export default async (req) => {
     generationConfig: { responseMimeType: 'application/json', temperature: 0 },
   };
 
+  const tried = [];
   for (const model of MODELS) {
     try {
       const ctrl = new AbortController();
@@ -58,14 +59,14 @@ export default async (req) => {
         body: JSON.stringify(payload),
       });
       clearTimeout(t);
-      if (!r.ok) continue; // busy / not available → try the next model
+      if (!r.ok) { let why = ''; try { why = (await r.json())?.error?.message?.slice(0, 120) || ''; } catch { /* ignore */ } tried.push(`${model}:${r.status} ${why}`); continue; } // busy / not available → try the next model
       const data = await r.json();
       const out = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
       const parsed = JSON.parse(out.replace(/^```json\s*|```$/g, ''));
       return json(200, { ...parsed, model });
-    } catch { /* try next model */ }
+    } catch (e) { tried.push(`${model}:${e.name}`); }
   }
-  return json(502, { error: 'ai unavailable' });
+  return json(502, { error: 'ai unavailable', tried });
 };
 
 export const config = { path: '/api/understand' };
