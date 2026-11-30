@@ -96,7 +96,7 @@ let route = { name: 'home', args: [] };
 function newDraft(extra = {}) {
   return {
     customerId: null, name: '', garment: '', measurements: {}, deliveryText: '', deliveryDate: null,
-    advance: null, total: null, unit: store.settings().unit, from: 'new', ...extra,
+    advance: null, total: null, phone: '', unit: store.settings().unit, from: 'new', ...extra,
   };
 }
 
@@ -262,6 +262,8 @@ async function applyIntro(text) {
   const tot = local.total ?? (ai ? ai.total : null);
   if (adv != null) draft.advance = adv;
   if (tot != null) draft.total = tot;
+  const phone = local.phone || (ai && ai.phone) || '';
+  if (phone) draft.phone = phone;
   if (draft.name && draft.garment) { askIntroConfirm(); return; }
   const msg = draft.name ? `${draft.name} — kapda kya hai? Boliye: blouse, kurta, sherwani…` : 'Customer ka naam boliye';
   toast(msg);
@@ -275,7 +277,8 @@ async function applyIntro(text) {
 function askIntroConfirm() {
   ui.confirmIntro = true;
   render();
-  const line = { roman: `Naam ${draft.name}, kapda ${draft.garment} — sahi hai?`, hi: `नाम ${draft.name}, कपड़ा ${draft.garment} — सही है?` };
+  const ph = draft.phone ? `, number ${draft.phone.replace(/(\d{5})(\d{5})/, '$1 $2')}` : '';
+  const line = { roman: `Naam ${draft.name}, kapda ${draft.garment}${ph} — sahi hai?`, hi: `नाम ${draft.name}, कपड़ा ${draft.garment}${ph ? `, नंबर ${draft.phone.split('').join(' ')}` : ''} — सही है?` };
   speakThen(line, () => {
     if (route.name === 'new' && ui.confirmIntro && !ui.listening && !ui.fallback) startListening('confirm');
   });
@@ -508,7 +511,7 @@ SCREENS.new = {
       <div class="head">${back(d.editId ? 'summary' : 'home')}<div class="stack"><span class="kicker">${d.editId ? 'order badlo' : 'khaali parchi'}</span><span class="title">${d.editId ? 'Naam / kapda' : 'Naya order'}</span></div></div>
       ${ui.thinking ? '<div class="live-note">🤔 samajh raha hoon…</div>' : ''}
       ${ui.confirmIntro && !ui.thinking ? `<div class="card st-red" style="margin-top:14px"><span class="badge">sahi hai?</span>
-        <div class="q"><span class="spk">${I.speaker()}</span><span>“Naam ${esc(d.name)}, kapda ${esc(d.garment)} — sahi hai?”</span></div>
+        <div class="q"><span class="spk">${I.speaker()}</span><span>“Naam ${esc(d.name)}, kapda ${esc(d.garment)}${d.phone ? `, number ${esc(d.phone)}` : ''} — sahi hai?”</span></div>
         <div class="btns"><button class="btn denim" data-act="introYes">Haan, sahi</button><button class="btn out" data-act="introNo">Nahi, badlo</button></div></div>` : ''}
       ${ui.interim ? `<div class="live-note" aria-live="polite">${ui.listening ? '🎙 ' : ''}${esc(ui.interim)}</div>`
     : ui.fallback && ui.fallbackWhy ? `<div class="live-note" style="font-family:var(--body);font-size:16px;color:#C2402A">${ui.listening ? 'Awaaz nahi aa rahi — ' : 'Awaaz nahi pakdi — '}naam aur kapda likhiye, naap agle page pe.</div>`
@@ -516,6 +519,8 @@ SCREENS.new = {
       <div class="form">
         <div class="fld"><label for="nName">Customer ka naam</label><input id="nName" data-keep class="inp" list="custList" data-bind="name" value="${esc(d.name)}" placeholder="bolo: “Sunita ji”" autocomplete="off"><datalist id="custList">${opts}</datalist></div>
         <div class="fld"><label for="nGarm">Kapda</label><input id="nGarm" data-keep class="inp" list="garmList" data-bind="garment" value="${esc(d.garment)}" placeholder="bolo: “blouse” / “kurta”" autocomplete="off">
+          </div>
+        <div class="fld"><label for="nPhone">WhatsApp number <span style="font-weight:400;color:#5A5F72">(bolo: “number 98765 43210”)</span></label><input id="nPhone" data-keep class="inp" inputmode="tel" data-bind="phone" value="${esc(d.phone || '')}" placeholder="98765 43210" autocomplete="off">
           <datalist id="garmList">${['Blouse', 'Kurta', 'Kurta pyjama', 'Salwar suit', 'Lehenga blouse', 'Shirt', 'Pant', 'Sherwani'].map((g) => `<option value="${g}">`).join('')}</datalist></div>
       </div>
       <span class="lbl m">Naap (${d.unit === 'cm' ? 'cm' : 'inch'})</span>
@@ -715,7 +720,9 @@ SCREENS.orders = {
   view() {
     const all = store.orders();
     const f = ui.ordersFilter;
-    const list = all.filter((o) => f === 'all' || o.status === f).sort((a, b) => {
+    const q = (ui.ordersQuery || '').trim().toLowerCase();
+    const hit = (o) => !q || `${custName(o.customerId)} ${o.garment}`.toLowerCase().includes(q);
+    const list = all.filter((o) => (f === 'all' || o.status === f) && hit(o)).sort((a, b) => {
       if (a.status !== b.status) return a.status === 'silai' ? -1 : 1;
       return a.status === 'silai' ? (a.deliveryDate || '').localeCompare(b.deliveryDate || '') : b.createdAt - a.createdAt;
     });
@@ -723,6 +730,7 @@ SCREENS.orders = {
     return `<div class="screen paper">${strip()}<div class="body">
       <div class="head">${back('home')}<div class="stack"><span class="kicker">dukaan ki diary</span><span class="title">Saare order · ${all.length}</span></div></div>
       <div class="tabs">${tab('all', 'Sab')}${tab('silai', 'Silai chal rahi')}${tab('ready', 'Ready')}</div>
+      ${all.length > 3 ? `<div style="margin:12px 22px 0"><input id="oSearch" data-keep class="inp" type="search" placeholder="🔍 naam ya kapda dhoondho" value="${esc(ui.ordersQuery || '')}" aria-label="Order dhoondho"></div>` : ''}
       <div class="olist">${list.length ? list.map((o, i) => `<button class="row" data-act="go" data-arg="history/${o.customerId}/${o.id}">
           <span class="dot${o.status === 'ready' ? ' ok' : ['', ' c1', ' c2'][i % 3]}" aria-hidden="true"></span>
           <span class="who"><b>${esc(custName(o.customerId))} · ${esc(o.garment)}</b><span>${o.status === 'ready' ? `ready · ${esc(shortDate(o.deliveryDate))}` : esc(deliveryLabel(o))}</span></span>
@@ -768,7 +776,7 @@ SCREENS.history = {
         <div class="kv"><span>Haal</span><b><span class="pill${o.status === 'ready' ? ' ready' : ''}">${o.status}</span></b></div></div>`
     : '<div class="example" style="margin:20px 22px 0">Is customer ka abhi koi order nahi.</div>'}
       </div>
-      <div class="foot actions">${o ? `<button class="btn out" data-act="editOrder" data-arg="${o.id}">✏️ Is order ka naap / details badlo</button>` : ''}<div class="btns">
+      <div class="foot actions">${o ? `<div class="btns"><button class="btn out" data-act="editOrder" data-arg="${o.id}">✏️ Badlo</button><button class="btn redline" data-act="deleteOrder" data-arg="${o.id}">🗑 Hatao</button></div>` : ''}<div class="btns">
         <button class="btn out" data-act="reuse" data-arg="${c.id}|${o ? o.id : ''}">Wahi naap lo</button>
         ${o ? `<button class="btn denim st-white" data-act="go" data-arg="ready/${o.id}">${o.status === 'ready' ? 'Message dobara' : 'Ready hai'}</button>` : `<button class="btn denim st-white" data-act="newOrder">Naya order</button>`}
       </div></div></div>`;
@@ -989,7 +997,8 @@ const ACTIONS = {
     ui.savedMode = 'new';
     let c = d.customerId ? store.customer(d.customerId) : null;
     if (!c) c = matchCustomer(d.name, store.customers());
-    if (!c) c = store.addCustomer(d.name);
+    if (!c) c = store.addCustomer(d.name, normalisePhone(d.phone));
+    else if (d.phone && !normalisePhone(c.phone)) store.updateCustomer(c.id, { phone: normalisePhone(d.phone) });
     const o = store.addOrder({
       customerId: c.id, garment: d.garment || 'Kapda', measurements: { ...d.measurements }, unit: d.unit,
       deliveryDate: d.deliveryDate || store.todayISO(7), deliveryText: d.deliveryText || '',
@@ -1001,6 +1010,15 @@ const ACTIONS = {
     go('saved');
   },
   filter(k) { ui.ordersFilter = k; render(); },
+  deleteOrder(oid) {
+    const o = store.order(oid);
+    if (!o) return;
+    if (!window.confirm(`${custName(o.customerId)} ka ${o.garment.toLowerCase()} order hata dein? Yeh wapas nahi aayega.`)) return;
+    const cid = o.customerId;
+    store.deleteOrder(oid);
+    toast('Order hata diya');
+    go(store.ordersOf(cid).length ? `history/${cid}` : 'orders');
+  },
   reuse(arg) {
     const [cid, oid] = arg.split('|');
     const c = store.customer(cid);
@@ -1058,6 +1076,7 @@ document.addEventListener('input', (e) => {
       if (key === 'name') draft.customerId = null;
     }
   }
+  if (el.id === 'oSearch') { ui.ordersQuery = el.value; render(); return; }
   const nextRow = document.getElementById('nextRow');
   if (nextRow && draft) nextRow.hidden = !(draft.name.trim() && draft.garment.trim());
   if (el.dataset.bindc) {

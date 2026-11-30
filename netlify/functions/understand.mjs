@@ -12,6 +12,7 @@ and fill an order form. Return ONLY JSON with these keys (use null when not said
  "deliveryText": delivery time words as spoken (e.g. "parson", "Diwali se pehle"),
  "advance": advance amount in rupees as a number,
  "total": total price in rupees as a number,
+ "phone": customer's 10-digit mobile number as a string of digits,
  "measurements": { "chest": n, "kamar": n, "baaju": n, "lambai": n, "gala": n },
  "command": "confirm" | "reject" | "repeat" | null
 }
@@ -67,7 +68,7 @@ export default async (req) => {
       return json(200, { ...parsed, model });
     } catch (e) { tried.push(`${model}:${e.name}`); }
   }
-  return json(502, { error: 'ai unavailable', tried, keyShape: `${key.slice(0, 3)}… length ${key.length}` });
+  return json(502, { error: 'ai unavailable', tried });
 };
 
 export const config = { path: '/api/understand' };

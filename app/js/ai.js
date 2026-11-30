@@ -42,6 +42,7 @@ function clean(d) {
   return {
     name: str(d.name), garment: str(d.garment), deliveryText: str(d.deliveryText),
     advance: amount(d.advance), total: amount(d.total), measurements: m,
+    phone: (String(d.phone || '').replace(/\D/g, '').match(/[6-9]\d{9}$/) || [''])[0],
     command: ['confirm', 'reject', 'repeat'].includes(d.command) ? d.command : null,
   };
 }

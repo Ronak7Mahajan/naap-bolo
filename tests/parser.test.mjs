@@ -1,7 +1,7 @@
 // Run: node tests/parser.test.mjs
 import {
   parse, parseNumberText, parseIntro, parseAmount, parseDelivery, parseCommand, matchCustomer,
-  sayRoman, normalise, _collisions,
+  sayRoman, normalise, _collisions, extractPhone,
 } from '../app/js/parser.js';
 import { checkAll } from '../app/js/validate.js';
 import { buildMessage, waLink, normalisePhone } from '../app/js/whatsapp.js';
@@ -119,6 +119,16 @@ check('command: haan sahi', () => parseCommand('haan sahi') === 'confirm');
 check('command: dobara bolo', () => parseCommand('dobara bolo') === 'repeat');
 check('command: numbers are not confirm', () => parseCommand('haan chest chalis') === null);
 check('flags: kamar 14 alone', () => checkAll({ kamar: 14 })[0]?.alt === 40);
+
+// ---- new: height, phone by voice ----
+P('chest bayalis height chhattis', { chest: 42, lambai: 36 });
+check('phone: "number 98765 43210"', () => extractPhone('Imran bhai sherwani number 98765 43210').phone === '9876543210');
+check('phone: "+91-98123-45678"', () => extractPhone('+91-98123-45678').phone === '9812345678');
+check('phone: no number → empty', () => extractPhone('chest chaalis').phone === '');
+check('intro with phone keeps name + garment', () => {
+  const r = parseIntro('naya order Imran bhai sherwani number 98765 43210 advance do hazaar', customers);
+  return eq(r, { customerId: 'c3', garment: 'Sherwani', phone: '9876543210', advance: 2000 });
+});
 
 // ---- whatsapp ----
 check('phone normalise', () => normalisePhone('+91 98765-43210') === '9876543210' && normalisePhone('098765 43210') === '9876543210');

@@ -48,9 +48,10 @@ Every push runs the tests and `scripts/verify.sh` on GitHub Actions (`.github/wo
 |---|---|---|
 | Browser speech recognition (Web Speech API, `hi-IN` → `en-IN`) | Hearing the tailor | Type box + big number pad appear on the same screen. A 6 s watchdog catches the Android case where no events fire. Firefox has no recognition, so it always uses typing. |
 | `speechSynthesis` (Hindi voice → English voice) | Reading measurements back | Read-back is shown as text with a "sound nahi mili" note; the confirm tap is still required. |
+| **Optional:** AI understanding (Google Gemini, via `netlify/functions/understand.mjs`) | Messy sentences, any garment name, “height” → lambai, phone numbers — used only when the built-in parser understands nothing | **Not needed.** With no key the endpoint answers `501 key not set` (or doesn't exist, as in Docker) and the app silently uses its built-in parser. The key lives only in the host's environment variable `GEMINI_API_KEY`, never in the repo or the browser. If the API gets costly or stops, nothing breaks. |
 | WhatsApp `wa.me` link | "Ready hai" message with balance | Opens WhatsApp Web / app; with no phone number saved, WhatsApp asks whom to send to. |
 
-No backend, no accounts, no API keys, no paid services. Data stays in the phone's `localStorage` (Settings → Export data downloads it as JSON). Fonts are self-hosted and a service worker caches the app, so it works offline after the first load.
+No accounts, no database, and no keys needed to run (the optional AI function above is the only server-side piece, and it is off without a key). Data stays in the phone's `localStorage` (Settings → Export data downloads it as JSON). Fonts are self-hosted and a service worker caches the app, so it works offline after the first load.
 
 ## Project structure
 
@@ -76,6 +77,13 @@ Dockerfile, docker-compose.yml
 scripts/verify.sh    clean-copy Docker check
 tools/serve.mjs      tiny dev server without Docker
 ```
+
+## Voice flow
+
+1. Tap the mic: *"Naya order, Imran bhai, sherwani, number 98765 43210"* → app asks **"Naam Imran bhai, kapda Sherwani — sahi hai?"** → say *haan*.
+2. Say any measurements. Anything missing is asked one by one (*"Chest 40. Ab kamar boliye."*) until chest, kamar, baaju, lambai and gala are said or skipped ("Chhodo").
+3. Odd numbers get a question (*"Chaalis ya chaudah?"*). Then a full read-back and **"Haan, sahi"** → order slip → save.
+4. Any order can be edited (✏️ Badlo) or deleted (🗑 Hatao) from its page; Orders has search.
 
 ## Limits of this prototype
 

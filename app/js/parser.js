@@ -407,9 +407,20 @@ const isDelivery = (s) => /^(deliv|diliv|dilev|delev|dlv)/.test(s) || s === 'tak
 
 const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b(Ji|Bhai|Didi|Sahab)\b/g, (m) => m.toLowerCase());
 
+/** Pulls a 10-digit Indian mobile number out of speech ("number 98765 43210", "+91-98765-43210"). */
+export function extractPhone(text) {
+  const raw = String(text || '');
+  const m = raw.match(/(?:\+?91[\s-]*)?(?:\d[\s-]*){10}/);
+  if (!m) return { phone: '', rest: raw };
+  const digits = m[0].replace(/\D/g, '').slice(-10);
+  if (!/^[6-9]/.test(digits)) return { phone: '', rest: raw };
+  return { phone: digits, rest: raw.replace(m[0], ' ').replace(/\b(number|nambar|mobile|phone|fon|no\.?)\b/gi, ' ') };
+}
+
 /** "naya order, Sunita ji, blouse, delivery parson, advance paanch sau" → order intro fields. */
 export function parseIntro(text, customers = [], now = new Date()) {
-  const toks = tokenize(text);
+  const { phone, rest } = extractPhone(text);
+  const toks = tokenize(rest);
   const seg = { head: [], delivery: [], advance: [], total: [] };
   let cur = 'head';
   let sawDelivery = false;
@@ -435,6 +446,7 @@ export function parseIntro(text, customers = [], now = new Date()) {
     deliveryDate: sawDelivery ? parseDelivery(seg.delivery, now) : null,
     advance: seg.advance.length ? parseAmount(seg.advance) : null,
     total: seg.total.length ? parseAmount(seg.total) : null,
+    phone,
   };
 }
 

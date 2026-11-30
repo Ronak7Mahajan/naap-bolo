@@ -75,6 +75,12 @@ export function addOrder(o) {
   return full;
 }
 
+export function deleteOrder(id) {
+  const st = read();
+  st.orders = st.orders.filter((o) => o.id !== id);
+  write();
+}
+
 export function updateOrder(id, patch) {
   const o = order(id);
   if (o) { Object.assign(o, patch); write(); }
